@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Compounding &amp; SIP Calculator</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-group">
+        <h1>Compounding &amp; SIP Calculator</h1>
+        <p>Visualize exponential growth for lump sum investments, SIPs, and historical market data</p>
+      </div>
+      <div class="controls-top">
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="lumpsum" role="tab" aria-selected="true">Lump Sum</button>
+          <button class="tab-btn" data-tab="sip" role="tab" aria-selected="false">SIP</button>
+          <button class="tab-btn" data-tab="market" role="tab" aria-selected="false">Market Backtest</button>
+        </div>
+        <select id="currency" class="currency-select" aria-label="Currency">
+          <option value="INR" data-symbol="₹">₹ INR</option>
+          <option value="USD" data-symbol="$">$ USD</option>
+          <option value="EUR" data-symbol="€">€ EUR</option>
+          <option value="GBP" data-symbol="£">£ GBP</option>
+        </select>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <!-- Lump Sum Inputs -->
+        <div id="panel-lumpsum">
+          <div class="input-group">
+            <div class="label-row">
+              <label for="ls-principal">Principal Amount</label>
+              <div class="num-wrap">
+                <span class="curr-sym">₹</span>
+                <input type="number" id="ls-principal" min="100" max="100000000" step="1000" value="100000" />
+              </div>
+            </div>
+            <input type="range" id="ls-principal-range" min="1000" max="2000000" step="1000" value="100000" />
+          </div>
+
+          <div class="input-group">
+            <div class="label-row">
+              <label for="ls-rate">Annual Return Rate</label>
+              <div class="num-wrap">
+                <input type="number" id="ls-rate" min="0.1" max="50" step="0.1" value="12" />
+                <span>%</span>
+              </div>
+            </div>
+            <input type="range" id="ls-rate-range" min="1" max="30" step="0.5" value="12" />
+          </div>
+
+          <div class="input-group">
+            <div class="label-row">
+              <label for="ls-years">Time Period</label>
+              <div class="num-wrap">
+                <input type="number" id="ls-years" min="1" max="60" step="1" value="15" />
+                <span>Yrs</span>
+              </div>
+            </div>
+            <input type="range" id="ls-years-range" min="1" max="40" step="1" value="15" />
+          </div>
+
+          <div class="input-group">
+            <div class="label-row">
+              <label for="ls-freq">Compounding Frequency</label>
+            </div>
+            <select id="ls-freq" class="freq-select">
+              <option value="1">Annually (1x / yr)</option>
+              <option value="2">Semi-Annually (2x / yr)</option>
+              <option value="4">Quarterly (4x / yr)</option>
+              <option value="12" selected>Monthly (12x / yr)</option>
+              <option value="365">Daily (365x / yr)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- SIP Inputs -->
+        <div id="panel-sip" class="hidden">
+          <div class="input-group">
+            <div class="label-row">
+              <label for="sip-interval">SIP Frequency</label>
+            </div>
+            <select id="sip-interval" class="freq-select">
+              <option value="12" selected>Monthly (Every month)</option>
+              <option value="4">Quarterly (Every 3 months)</option>
+              <option value="2">Semi-Annually (Every 6 months)</option>
+              <option value="1">Yearly (Every 12 months)</option>
+            </select>
+          </div>
+
+          <div class="input-group">
+            <div class="label-row">
+              <label for="sip-monthly" id="sip-amount-label">Monthly SIP Amount</label>
+              <div class="num-wrap">
+                <span class="curr-sym">₹</span>
+                <input type="number" id="sip-monthly" min="100" max="10000000" step="500" value="10000" />
+              </div>
+            </div>
+            <input type="range" id="sip-monthly-range" min="500" max="200000" step="500" value="10000" />
+          </div>
+
+          <div class="input-group">
+            <div class="label-row">
+              <label for="sip-initial">Initial Lump Sum (Optional)</label>
+              <div class="num-wrap">
+                <span class="curr-sym">₹</span>
+                <input type="number" id="sip-initial" min="0" max="100000000" step="1000" value="0" />
+              </div>
+            </div>
+            <input type="range" id="sip-initial-range" min="0" max="1000000" step="5000" value="0" />
+          </div>
+
+          <div class="input-group">
+            <div class="label-row">
+              <label for="sip-rate">Expected Annual Return</label>
+              <div class="num-wrap">
+                <input type="number" id="sip-rate" min="0.1" max="50" step="0.1" value="12" />
+                <span>%</span>
+              </div>
+            </div>
+            <input type="range" id="sip-rate-range" min="1" max="30" step="0.5" value="12" />
+          </div>
+
+          <div class="input-group">
+            <div class="label-row">
+              <label for="sip-years">Time Period</label>
+              <div class="num-wrap">
+                <input type="number" id="sip-years" min="1" max="60" step="1" value="15" />
+                <span>Yrs</span>
+              </div>
+            </div>
+            <input type="range" id="sip-years-range" min="1" max="40" step="1" value="15" />
+          </div>
+
+          <div class="input-group">
+            <div class="label-row">
+              <label for="sip-stepup">Annual Step-Up (SIP Increase)</label>
+              <div class="num-wrap">
+                <input type="number" id="sip-stepup" min="0" max="50" step="1" value="0" />
+                <span>%</span>
+              </div>
+            </div>
+            <input type="range" id="sip-stepup-range" min="0" max="25" step="1" value="0" />
+          </div>
+
+          <div class="input-group">
+            <div class="label-row">
+              <label for="sip-freq">Compounding Frequency</label>
+            </div>
+            <select id="sip-freq" class="freq-select">
+              <option value="1">Annually (1x / yr)</option>
+              <option value="2">Semi-Annually (2x / yr)</option>
+              <option value="4">Quarterly (4x / yr)</option>
+              <option value="12" selected>Monthly (12x / yr)</option>
+              <option value="365">Daily (365x / yr)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Market Backtest Inputs -->
+        <div id="panel-market" class="hidden">
+          <div class="input-group">
+            <div class="label-row">
+              <label for="mkt-search">Company / Index</label>
+            </div>
+            <div class="search-box">
+              <div class="search-row">
+                <input type="text" id="mkt-search" class="text-input" placeholder="Search ticker or name (e.g. AAPL, S&P 500)" value="^GSPC" />
+                <button type="button" id="mkt-search-btn" class="btn-sm">Search</button>
+              </div>
+              <div id="mkt-results" class="dropdown hidden"></div>
+            </div>
+            <div class="chips" id="mkt-chips">
+              <button type="button" class="chip active" data-sym="^GSPC">S&amp;P 500</button>
+              <button type="button" class="chip" data-sym="^IXIC">NASDAQ</button>
+              <button type="button" class="chip" data-sym="^NSEI">NIFTY 50</button>
+              <button type="button" class="chip" data-sym="AAPL">AAPL</button>
+              <button type="button" class="chip" data-sym="NVDA">NVDA</button>
+            </div>
+            <div id="mkt-status" class="mkt-status">Ready: ^GSPC</div>
+          </div>
+
+          <div class="input-group">
+            <div class="label-row">
+              <label>Time Span</label>
+            </div>
+            <div class="span-grid" id="mkt-spans">
+              <button type="button" class="span-btn" data-range="1d">1D</button>
+              <button type="button" class="span-btn" data-range="5d">5D</button>
+              <button type="button" class="span-btn" data-range="1mo">1M</button>
+              <button type="button" class="span-btn" data-range="6mo">6M</button>
+              <button type="button" class="span-btn" data-range="1y">1Y</button>
+              <button type="button" class="span-btn active" data-range="5y">5Y</button>
+              <button type="button" class="span-btn" data-range="10y">10Y</button>
+              <button type="button" class="span-btn" data-range="20y">20Y</button>
+              <button type="button" class="span-btn" data-range="30y">30Y</button>
+              <button type="button" class="span-btn" data-range="max">MAX</button>
+              <button type="button" class="span-btn" data-range="years" style="grid-column: span 2;">Custom Yrs</button>
+              <button type="button" class="span-btn" data-range="custom" style="grid-column: span 3;">Custom Dates</button>
+            </div>
+            <div id="mkt-custom-years" class="date-row hidden" style="grid-template-columns: 1fr;">
+              <div class="num-wrap" style="width: 100%; justify-content: space-between; padding: 7px 12px;">
+                <span>Span (Years)</span>
+                <input type="number" id="mkt-years-val" min="1" max="100" step="1" value="25" />
+              </div>
+            </div>
+            <div id="mkt-custom-dates" class="date-row hidden">
+              <input type="date" id="mkt-from" class="text-input" />
+              <input type="date" id="mkt-to" class="text-input" />
+            </div>
+          </div>
+
+          <div class="input-group">
+            <div class="label-row">
+              <label>Strategy</label>
+            </div>
+            <div class="mode-pills" id="mkt-mode-pills">
+              <button type="button" class="span-btn active" data-mode="lumpsum">Lump Sum</button>
+              <button type="button" class="span-btn" data-mode="sip">SIP + Compounding</button>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <div class="label-row">
+              <label for="mkt-principal" id="mkt-principal-label">Principal Amount</label>
+              <div class="num-wrap">
+                <span class="curr-sym">₹</span>
+                <input type="number" id="mkt-principal" min="0" max="100000000" step="1000" value="100000" />
+              </div>
+            </div>
+          </div>
+
+          <div id="mkt-sip-fields" class="hidden">
+            <div class="input-group">
+              <div class="label-row">
+                <label for="mkt-sip-amt">SIP Contribution</label>
+                <div class="num-wrap">
+                  <span class="curr-sym">₹</span>
+                  <input type="number" id="mkt-sip-amt" min="100" max="10000000" step="500" value="10000" />
+                </div>
+              </div>
+            </div>
+            <div class="input-group">
+              <div class="label-row">
+                <label for="mkt-sip-freq">SIP Interval</label>
+              </div>
+              <select id="mkt-sip-freq" class="freq-select">
+                <option value="daily">Daily (Every trading day)</option>
+                <option value="monthly" selected>Monthly</option>
+                <option value="quarterly">Quarterly (3 months)</option>
+                <option value="yearly">Yearly</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="stats">
+          <div class="stat-card indigo">
+            <div class="stat-label">Total Invested</div>
+            <div class="stat-val" id="stat-invested">—</div>
+            <div class="stat-sub" id="stat-invested-sub">Principal</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Est. Returns</div>
+            <div class="stat-val" id="stat-returns">—</div>
+            <div class="stat-sub" id="stat-gain">—</div>
+          </div>
+          <div class="stat-card accent">
+            <div class="stat-label">Total Value</div>
+            <div class="stat-val" id="stat-total">—</div>
+            <div class="stat-sub" id="stat-mult">—</div>
+          </div>
+        </div>
+
+        <div id="mkt-metrics" class="mkt-metrics hidden"></div>
+
+        <div class="chart-wrap">
+          <canvas id="growthChart"></canvas>
+        </div>
+
+        <button class="breakdown-toggle" id="toggle-table">Show Year-by-Year Breakdown</button>
+        <div class="table-wrap hidden" id="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Year</th>
+                <th>Invested</th>
+                <th>Returns</th>
+                <th>Total Value</th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/bundle.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
